@@ -30,6 +30,17 @@ const normalizedConsoleUrl = computed(() => {
   return /^https?:\/\//i.test(raw) ? raw : `http://${raw}`
 })
 
+const iframeSrc = computed(() => {
+  const base = normalizedConsoleUrl.value
+  try {
+    const u = new URL(base)
+    u.searchParams.set('embed', '1')
+    return u.toString()
+  } catch {
+    return base.includes('?') ? `${base}&embed=1` : `${base}?embed=1`
+  }
+})
+
 function handleIframeLoad() {
   isLoading.value = false
 }
@@ -98,12 +109,12 @@ function resetConsoleUrl() {
       </div>
     </div>
 
-    <div v-loading="isLoading" class="relative min-h-0 flex-1 w-full bg-[#0f172a]">
+    <div v-loading="isLoading" class="relative min-h-0 flex-1 w-full bg-N100">
       <iframe
         :key="iframeKey"
-        :src="normalizedConsoleUrl"
+        :src="iframeSrc"
         :title="t('hermes.headerTitle')"
-        class="h-full w-full border-0 block"
+        class="h-full w-full border-0 block bg-N100"
         allow="clipboard-read; clipboard-write"
         @load="handleIframeLoad"
       />
