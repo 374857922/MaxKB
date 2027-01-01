@@ -96,12 +96,7 @@ function toUrl(url?: string) {
         </el-button>
       </span>
 
-      <!-- 社区版访问升级价格页 -->
-      <el-button v-if="!preview && (auth.isCE || auth.isExpire)" class="bg-primary-gradient" round @click="toUrl('https://maxkb.cn/price')">
-        <MkIcon name="icon_launch_outlined" />
-        <span>{{ t('layout.upgrade') }}</span>
-      </el-button>
-      <el-divider direction="vertical" />
+      <el-divider v-if="perm.system.other.portal()" direction="vertical" />
       <!-- 保存当前工作空间并进入系统管理 -->
       <el-button v-if="isWorkspace(mode) && (isWorkspaceManager || canManageSystem)" class="-mx-1" text @click="switchMode">
         <MkIcon name="icon_admin_outlined" />

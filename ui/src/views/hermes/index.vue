@@ -1,0 +1,132 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ElMessage } from 'element-plus'
+
+defineOptions({ name: 'HermesManagementView' })
+
+const { t } = useI18n({ useScope: 'global' })
+
+const STORAGE_KEY = 'maxkb_hermes_console_url'
+
+function getDefaultConsoleUrl() {
+  const envUrl = (import.meta.env.VITE_HERMES_CONSOLE_URL as string | undefined)?.trim()
+  if (envUrl) return envUrl
+  return `${window.location.protocol}//${window.location.hostname}:8096/`
+}
+
+const defaultConsoleUrl = getDefaultConsoleUrl()
+const savedUrl = localStorage.getItem(STORAGE_KEY)?.trim()
+const consoleUrl = ref(savedUrl || defaultConsoleUrl)
+const iframeKey = ref(0)
+const isLoading = ref(true)
+
+const configDialogVisible = ref(false)
+const draftUrl = ref(consoleUrl.value)
+
+const normalizedConsoleUrl = computed(() => {
+  const raw = consoleUrl.value.trim()
+  if (!raw) return defaultConsoleUrl
+  return /^https?:\/\//i.test(raw) ? raw : `http://${raw}`
+})
+
+function handleIframeLoad() {
+  isLoading.value = false
+}
+
+function handleRefresh() {
+  isLoading.value = true
+  iframeKey.value += 1
+}
+
+function handleOpenNewTab() {
+  window.open(normalizedConsoleUrl.value, '_blank', 'noopener,noreferrer')
+}
+
+function openConfigDialog() {
+  draftUrl.value = consoleUrl.value
+  configDialogVisible.value = true
+}
+
+function saveConsoleUrl() {
+  const next = draftUrl.value.trim()
+  if (!next) {
+    ElMessage.warning(t('hermes.urlRequired'))
+    return
+  }
+  const normalized = /^https?:\/\//i.test(next) ? next : `http://${next}`
+  consoleUrl.value = normalized
+  localStorage.setItem(STORAGE_KEY, normalized)
+  configDialogVisible.value = false
+  handleRefresh()
+  ElMessage.success(t('hermes.saved'))
+}
+
+function resetConsoleUrl() {
+  draftUrl.value = defaultConsoleUrl
+  consoleUrl.value = defaultConsoleUrl
+  localStorage.removeItem(STORAGE_KEY)
+  configDialogVisible.value = false
+  handleRefresh()
+  ElMessage.success(t('hermes.resetDone'))
+}
+</script>
+
+<template>
+  <div class="flex-column h-full w-full overflow-hidden">
+    <div class="flex-between shrink-0 border-b border-N200 px-6 py-3">
+      <div class="flex-align-center gap-3 min-w-0">
+        <h3 class="text-base font-semibold text-N900 m-0 shrink-0">{{ t('hermes.headerTitle') }}</h3>
+        <el-tag type="success" effect="light" size="small" class="shrink-0">
+          {{ t('hermes.badge') }}
+        </el-tag>
+        <span class="truncate text-xs text-N500" :title="normalizedConsoleUrl">
+          {{ normalizedConsoleUrl }}
+        </span>
+      </div>
+
+      <div class="flex-align-center gap-2 shrink-0">
+        <el-button size="small" @click="handleRefresh">
+          {{ t('hermes.refresh') }}
+        </el-button>
+        <el-button size="small" @click="openConfigDialog">
+          {{ t('hermes.configure') }}
+        </el-button>
+        <el-button type="primary" size="small" @click="handleOpenNewTab">
+          {{ t('hermes.openNewTab') }}
+        </el-button>
+      </div>
+    </div>
+
+    <div v-loading="isLoading" class="relative min-h-0 flex-1 w-full bg-[#0f172a]">
+      <iframe
+        :key="iframeKey"
+        :src="normalizedConsoleUrl"
+        :title="t('hermes.headerTitle')"
+        class="h-full w-full border-0 block"
+        allow="clipboard-read; clipboard-write"
+        @load="handleIframeLoad"
+      />
+    </div>
+
+    <el-dialog v-model="configDialogVisible" :title="t('hermes.dialogTitle')" width="520px" destroy-on-close>
+      <el-form label-position="top" @submit.prevent="saveConsoleUrl">
+        <el-form-item :label="t('hermes.urlLabel')">
+          <el-input v-model="draftUrl" :placeholder="defaultConsoleUrl" clearable />
+          <div class="mt-2 text-xs text-N500">
+            {{ t('hermes.urlHint') }}
+          </div>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <div class="flex-between w-full">
+          <el-button text @click="resetConsoleUrl">{{ t('hermes.resetDefault') }}</el-button>
+          <div class="flex-align-center gap-2">
+            <el-button @click="configDialogVisible = false">{{ t('common.actions.cancel') }}</el-button>
+            <el-button type="primary" @click="saveConsoleUrl">{{ t('common.actions.save') }}</el-button>
+          </div>
+        </div>
+      </template>
+    </el-dialog>
+  </div>
+</template>

@@ -12,7 +12,7 @@ export const triggerRoutes: RouteRecordRaw[] = [
       activeIcon: 'icon_laser_filled',
       order: 60,
       permission: () => perm.trigger.read(),
-      next: 'workspace-application',
+      next: 'workspace-hermes',
     },
   },
 ]

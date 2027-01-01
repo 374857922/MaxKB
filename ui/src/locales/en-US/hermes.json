@@ -1,0 +1,15 @@
+{
+  "title": "Hermes",
+  "headerTitle": "Hermes Ops & Agent Console",
+  "badge": "Read-Only Isolated · Skills & Audit",
+  "refresh": "Refresh",
+  "configure": "Settings",
+  "openNewTab": "Open in New Tab",
+  "dialogTitle": "Configure Hermes Console URL",
+  "urlLabel": "Hermes Read-Only Gateway Console URL",
+  "urlHint": "Defaults to port 8096 on the current host (readonly-mcp-gateway console), providing Web Chat, Skill Approval, Audit Logs, Doc Sync, and DB Patrols.",
+  "urlRequired": "Please enter a valid Hermes console URL",
+  "resetDefault": "Reset Default",
+  "saved": "Hermes console URL saved",
+  "resetDone": "Reset to default URL"
+}

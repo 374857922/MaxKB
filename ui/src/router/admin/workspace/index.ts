@@ -1,5 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
 import { applicationRoutes } from './modules/application'
+import { hermesRoutes } from './modules/hermes'
 import { homeRoutes } from './modules/home'
 import { knowledgeRoutes } from './modules/knowledge'
 import { sharedKnowledgeRoutes } from './modules/knowledge-shared'
@@ -19,6 +20,7 @@ const moduleRoutes: RouteRecordRaw[] = [
   ...toolRoutes,
   ...modelRoutes,
   ...triggerRoutes,
+  ...hermesRoutes,
 ]
 
 export const workspaceRoutes: RouteRecordRaw = {

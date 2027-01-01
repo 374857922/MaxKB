@@ -1,0 +1,15 @@
+{
+  "title": "Hermes",
+  "headerTitle": "Hermes 智能排障管理台",
+  "badge": "只读安全隔离 · 技能审批与审计",
+  "refresh": "刷新",
+  "configure": "连接配置",
+  "openNewTab": "新窗口打开",
+  "dialogTitle": "配置 Hermes 管理台地址",
+  "urlLabel": "Hermes 只读网关控制台地址",
+  "urlHint": "默认连接当前主机的 8096 端口（readonly-mcp-gateway 统一总控台），支持 Web 排障对话、技能审核、只读审计、文档同步与数据库巡检。",
+  "urlRequired": "请输入有效的 Hermes 管理台地址",
+  "resetDefault": "恢复默认",
+  "saved": "已保存 Hermes 管理台地址",
+  "resetDone": "已恢复默认地址"
+}
