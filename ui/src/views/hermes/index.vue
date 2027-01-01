@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ElMessage } from 'element-plus'
+import { MsgSuccess, MsgWarning } from '@/utils/message'
 
 defineOptions({ name: 'HermesManagementView' })
 
@@ -62,7 +62,7 @@ function openConfigDialog() {
 function saveConsoleUrl() {
   const next = draftUrl.value.trim()
   if (!next) {
-    ElMessage.warning(t('hermes.urlRequired'))
+    MsgWarning(t('hermes.urlRequired'))
     return
   }
   const normalized = /^https?:\/\//i.test(next) ? next : `http://${next}`
@@ -70,7 +70,7 @@ function saveConsoleUrl() {
   localStorage.setItem(STORAGE_KEY, normalized)
   configDialogVisible.value = false
   handleRefresh()
-  ElMessage.success(t('hermes.saved'))
+  MsgSuccess(t('hermes.saved'))
 }
 
 function resetConsoleUrl() {
@@ -79,31 +79,31 @@ function resetConsoleUrl() {
   localStorage.removeItem(STORAGE_KEY)
   configDialogVisible.value = false
   handleRefresh()
-  ElMessage.success(t('hermes.resetDone'))
+  MsgSuccess(t('hermes.resetDone'))
 }
 </script>
 
 <template>
-  <div class="flex-column h-full w-full overflow-hidden">
-    <div class="flex-between shrink-0 border-b border-N200 px-6 py-3">
+  <div class="flex-column h-full w-full overflow-hidden bg-white">
+    <div class="flex-between shrink-0 border-b border-N300 px-5 py-3 bg-white">
       <div class="flex-align-center gap-3 min-w-0">
-        <h3 class="text-base font-semibold text-N900 m-0 shrink-0">{{ t('hermes.headerTitle') }}</h3>
+        <h4 class="m-0 shrink-0 font-semibold text-N900">{{ t('hermes.headerTitle') }}</h4>
         <el-tag type="success" effect="light" size="small" class="shrink-0">
           {{ t('hermes.badge') }}
         </el-tag>
-        <span class="truncate text-xs text-N500" :title="normalizedConsoleUrl">
+        <span class="truncate text-sm text-N500" :title="normalizedConsoleUrl">
           {{ normalizedConsoleUrl }}
         </span>
       </div>
 
       <div class="flex-align-center gap-2 shrink-0">
-        <el-button size="small" @click="handleRefresh">
+        <el-button plain @click="handleRefresh">
           {{ t('hermes.refresh') }}
         </el-button>
-        <el-button size="small" @click="openConfigDialog">
+        <el-button plain @click="openConfigDialog">
           {{ t('hermes.configure') }}
         </el-button>
-        <el-button type="primary" size="small" @click="handleOpenNewTab">
+        <el-button type="primary" @click="handleOpenNewTab">
           {{ t('hermes.openNewTab') }}
         </el-button>
       </div>
@@ -120,24 +120,33 @@ function resetConsoleUrl() {
       />
     </div>
 
-    <el-dialog v-model="configDialogVisible" :title="t('hermes.dialogTitle')" width="520px" destroy-on-close>
-      <el-form label-position="top" @submit.prevent="saveConsoleUrl">
-        <el-form-item :label="t('hermes.urlLabel')">
+    <MkDialog v-model="configDialogVisible" :title="t('hermes.dialogTitle')" :width="560">
+      <template #subtitle>
+        {{ t('hermes.badge') }}
+      </template>
+
+      <el-form label-position="top" require-asterisk-position="right" @submit.prevent="saveConsoleUrl">
+        <el-form-item :label="t('hermes.urlLabel')" required>
           <el-input v-model="draftUrl" :placeholder="defaultConsoleUrl" clearable />
-          <div class="mt-2 text-xs text-N500">
-            {{ t('hermes.urlHint') }}
-          </div>
         </el-form-item>
+
+        <div class="rounded-md border border-N300 bg-N100 px-4 py-3 text-sm leading-5 text-N600">
+          <div>{{ t('hermes.urlHint') }}</div>
+          <div class="mt-2 text-N500">
+            {{ defaultConsoleUrl }}
+          </div>
+        </div>
       </el-form>
+
       <template #footer>
         <div class="flex-between w-full">
-          <el-button text @click="resetConsoleUrl">{{ t('hermes.resetDefault') }}</el-button>
+          <el-button text type="primary" @click="resetConsoleUrl">{{ t('hermes.resetDefault') }}</el-button>
           <div class="flex-align-center gap-2">
-            <el-button @click="configDialogVisible = false">{{ t('common.actions.cancel') }}</el-button>
+            <el-button plain @click="configDialogVisible = false">{{ t('common.actions.cancel') }}</el-button>
             <el-button type="primary" @click="saveConsoleUrl">{{ t('common.actions.save') }}</el-button>
           </div>
         </div>
       </template>
-    </el-dialog>
+    </MkDialog>
   </div>
 </template>
