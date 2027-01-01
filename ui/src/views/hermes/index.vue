@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useStore } from '@/stores'
 import { MsgSuccess, MsgWarning } from '@/utils/message'
 
 defineOptions({ name: 'HermesManagementView' })
 
 const { t } = useI18n({ useScope: 'global' })
+const { auth } = useStore()
 
 const STORAGE_KEY = 'maxkb_hermes_console_url'
 
@@ -32,12 +34,15 @@ const normalizedConsoleUrl = computed(() => {
 
 const iframeSrc = computed(() => {
   const base = normalizedConsoleUrl.value
+  const ssoHash = auth.token ? `#sso=${encodeURIComponent(auth.token)}` : ''
   try {
     const u = new URL(base)
     u.searchParams.set('embed', '1')
+    u.hash = ssoHash
     return u.toString()
   } catch {
-    return base.includes('?') ? `${base}&embed=1` : `${base}?embed=1`
+    const sep = base.includes('?') ? '&' : '?'
+    return `${base}${sep}embed=1${ssoHash}`
   }
 })
 
