@@ -1,0 +1,33 @@
+name: Build Custom MaxKB UI Image
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [v3]
+    paths:
+      - 'ui/src/**'
+      - 'installer/Dockerfile.custom-ui'
+
+jobs:
+  build-ui-and-image:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+
+      - name: Type-check and Build Admin UI
+        working-directory: ui
+        run: |
+          npm install --prefer-offline --no-audit --no-fund
+          NODE_OPTIONS="--max-old-space-size=4096" npm run build
+
+      - name: Build Custom MaxKB Docker Image
+        run: |
+          docker build -f installer/Dockerfile.custom-ui -t v9527-maxkb-custom:v3 .

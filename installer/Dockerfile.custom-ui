@@ -1,0 +1,15 @@
+# Lightweight 2-stage Dockerfile: compiles our customized MaxKB admin UI (no upgrade button + Hermes SSO tab)
+# and overlays it cleanly onto the official MaxKB v3 image (~60s build).
+ARG BASE_IMAGE=registry.fit2cloud.com/maxkb/maxkb:latest
+
+FROM node:24-alpine AS custom-ui-build
+WORKDIR /build/ui
+COPY ui/package.json ui/package-lock.json* ./
+RUN npm install --prefer-offline --no-audit --no-fund
+COPY ui/ ./
+RUN NODE_OPTIONS="--max-old-space-size=4096" npm run build
+
+FROM ${BASE_IMAGE}
+RUN rm -rf /opt/maxkb-app/ui/dist/admin/* /opt/maxkb-app/apps/static/admin/*
+COPY --from=custom-ui-build --chmod=755 /build/ui/dist/admin/ /opt/maxkb-app/ui/dist/admin/
+COPY --from=custom-ui-build --chmod=755 /build/ui/dist/admin/ /opt/maxkb-app/apps/static/admin/
