@@ -90,13 +90,33 @@ function resetConsoleUrl() {
 
 <template>
   <div class="flex-column h-full w-full overflow-hidden bg-white">
-    <div class="flex-between shrink-0 border-b border-N300 px-5 py-3 bg-white">
-      <div class="flex-align-center gap-3 min-w-0">
-        <h4 class="m-0 shrink-0 font-semibold text-N900">{{ t('hermes.headerTitle') }}</h4>
-        <el-tag type="success" effect="light" size="small" class="shrink-0">
+    <div
+      class="flex-between shrink-0 border-b border-N300 px-5 py-3 gap-4"
+      style="background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(20px) saturate(1.4)"
+    >
+      <div class="flex-align-center gap-3 min-w-0 flex-1">
+        <h4 class="m-0 shrink-0 font-semibold text-N900" style="white-space: nowrap; letter-spacing: -0.015em">
+          {{ t('hermes.headerTitle') }}
+        </h4>
+        <span
+          class="shrink-0"
+          style="
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(52, 199, 89, 0.14);
+            color: #157432;
+            font-size: 12px;
+            line-height: 18px;
+            font-weight: 500;
+            white-space: nowrap;
+            flex-shrink: 0;
+          "
+        >
           {{ t('hermes.badge') }}
-        </el-tag>
-        <span class="truncate text-sm text-N500" :title="normalizedConsoleUrl">
+        </span>
+        <span class="truncate text-sm text-N500 min-w-0" :title="normalizedConsoleUrl">
           {{ normalizedConsoleUrl }}
         </span>
       </div>
